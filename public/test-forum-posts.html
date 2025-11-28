@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum Posts Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+        .panel {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        button {
+            padding: 8px 16px;
+            margin: 5px 0;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <h1>Forum Posts API Tester</h1>
+    <div class="container">
+        <div class="panel">
+            <h2>Get All Forum Posts</h2>
+            <button id="getPostsBtn">Get All Posts</button>
+            <h3>Get Single Post</h3>
+            <input type="text" id="postIdInput" placeholder="Enter Post ID">
+            <button id="getPostBtn">Get Post</button>
+            <h3>Get Post Comments</h3>
+            <input type="text" id="postIdForComments" placeholder="Enter Post ID">
+            <button id="getPostCommentsBtn">Get Comments</button>
+        </div>
+        <div class="panel">
+            <h2>Response</h2>
+            <div id="response" class="response">
+                <p>Response will appear here</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://booknest-cxesakegfnewbhd8.southeastasia-01.azurewebsites.net';
+        
+        // Helper function to display response
+        function displayResponse(data, isError = false) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.innerHTML = `
+                <h3 class="${isError ? 'error' : 'success'}">${isError ? 'Error' : 'Success'}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            console.log(isError ? 'Error:' : 'Response:', data);
+        }
+
+        // Get all forum posts
+        document.getElementById('getPostsBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/forum/posts`);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to fetch posts');
+                displayResponse(data);
+            } catch (error) {
+                displayResponse(error.message, true);
+            }
+        });
+
+        // Get single post by ID
+        document.getElementById('getPostBtn').addEventListener('click', async () => {
+            const postId = document.getElementById('postIdInput').value.trim();
+            if (!postId) {
+                displayResponse('Please enter a post ID', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/forum/posts/${postId}`);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to fetch post');
+                displayResponse(data);
+            } catch (error) {
+                displayResponse(error.message, true);
+            }
+        });
+
+        // Get comments for a post
+        document.getElementById('getPostCommentsBtn').addEventListener('click', async () => {
+            const postId = document.getElementById('postIdForComments').value.trim();
+            if (!postId) {
+                displayResponse('Please enter a post ID', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/forum/posts/${postId}/comments`);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to fetch comments');
+                displayResponse(data);
+            } catch (error) {
+                displayResponse(error.message, true);
+            }
+        });
+    </script>
+</body>
+</html>
